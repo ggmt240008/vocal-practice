@@ -99,7 +99,7 @@ details.more{margin-top:6px}details.more>summary{cursor:pointer;color:var(--teal
 #lCan{display:block;width:100%;height:120px}
 .memo{margin:0 0 10px;border-left:4px solid var(--teal);background:var(--card);padding:8px 12px;border-radius:8px;font-size:14px}.memo ul{margin:4px 0 0;padding-inline-start:1.1em}.memo li{margin:3px 0}.memo li span{font-weight:700;color:var(--teal)}
 .rec{margin-top:10px}.rec audio{width:100%;margin-top:4px}.rec .dl{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:8px 14px;border:1.5px solid var(--line);border-radius:10px;color:var(--teal);font-weight:700;text-decoration:none}
-.lesson{margin-top:12px;border:2px solid var(--teal);border-radius:14px;padding:12px 14px;background:var(--card);font-size:15px}.lesson .lh{font-weight:700;color:var(--teal);margin-bottom:4px}.lesson p{margin:6px 0}.lesson .lt{font-weight:700;margin:10px 0 2px}.lesson ul,.lesson ol{margin:0;padding-inline-start:1.3em}.lesson li{margin:5px 0}.lesson .why{color:var(--mute);font-size:14px}.lesson .fix{display:block;color:var(--teal);font-size:14px;margin-top:2px}.lesson .rx{background:var(--rose);border-radius:10px;padding:8px 10px}
+.lesson{margin-top:12px;border:2px solid var(--teal);border-radius:14px;padding:12px 14px;background:var(--card);font-size:15px}.lesson .lh{font-weight:700;color:var(--teal);margin-bottom:4px}.lesson p{margin:6px 0}.lesson .lt{font-weight:700;margin:10px 0 2px}.lesson ul,.lesson ol{margin:0;padding-inline-start:1.3em}.lesson li{margin:5px 0}.lesson .why{color:var(--mute);font-size:14px}.lesson .fix{display:block;color:var(--teal);font-size:14px;margin-top:2px}.lesson .rx{background:var(--rose);border-radius:10px;padding:8px 10px}.lesson .cp{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}.lesson .cp.warn{border-color:var(--warn)}.lesson .cph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px}.lesson .tag{font-size:13px;color:var(--mute)}.lesson .cpl{font-size:13px;font-weight:700;color:var(--mute);margin:6px 0 2px}.lesson li.ok{list-style:"✓ "}.lesson .selfrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.lesson .selfrow .cpl{grid-column:1/-1;margin:0}.lesson .sc{min-height:44px;padding:6px 4px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:inherit;font:inherit;font-size:14px;cursor:pointer}.lesson .sc.on{background:var(--teal);border-color:var(--teal);color:#fff}.lesson .sc:focus-visible{outline:3px solid var(--teal);outline-offset:2px}.lesson .cmp{font-size:14px;margin:6px 0 0;font-weight:600}
 .sing p{white-space:pre-line}
 .metrics{display:grid;gap:6px;margin-top:12px}.mrow{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;font-size:15px}.mrow b{font-weight:600}
 .fbbox{margin-top:16px;border-top:1.5px solid var(--line);padding-top:14px}.fb{white-space:pre-wrap;font-size:16px;line-height:1.65;margin-top:8px;overflow-wrap:anywhere}
@@ -578,49 +578,87 @@ function showMemo(){const from=Number($("sFrom").value)-1,to=Math.max(from,Numbe
 /* ===== lesson-style notes from the measurements ===== */
 let lessonText="";
 const fmtT=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
-function lessonDetail(notes,first,lastF,dbMed){const det={asc:[],desc:[],high:[],brk:[],sag:[]};let prevN=null;const sm=aRes.sm,dbs=aRes.dbs,dt=aRes.dt;
- notes.forEach(x=>{if(x.cont)return;const c=cmp[x.i],g0=SG.bs[x.bar]+x.pos,len=x.dur+(x.tied||0);
+function lessonDetail(notes,first,lastF,dbMed){const det={asc:[],desc:[],high:[],brk:[],br:[],sag:[]};let prevN=null,lastSyl="";const sm=aRes.sm,dbs=aRes.dbs,dt=aRes.dt;
+ notes.forEach(x=>{if(x.cont)return;if(x.lyr)lastSyl=x.lyr;const c=cmp[x.i],g0=SG.bs[x.bar]+x.pos,len=x.dur+(x.tied||0);
   const e=x.tied&&lastF[x.i+1]!=null?lastF[x.i+1]:lastF[x.i];
   if(c&&!c.miss){
    if(prevN&&prevN.end===g0){const iv=x.m-prevN.m;if(iv>=3)det.asc.push({b:x.bar,c:c.c,iv});else if(iv<=-3)det.desc.push({b:x.bar,c:c.c,iv});
-    const pc=cmp[prevN.i];if(pc&&!pc.miss&&prevN.e!=null&&first[x.i]!=null&&first[x.i]>prevN.e){let gap=0;for(let k=prevN.e+1;k<first[x.i];k++)if(sm[k]==null)gap++;if(gap*dt>.3)det.brk.push({b:x.bar,s:+(gap*dt).toFixed(1)})}}
+    const pc=cmp[prevN.i];if(pc&&!pc.miss&&prevN.e!=null&&first[x.i]!=null&&first[x.i]>prevN.e){let gap=0;for(let k=prevN.e+1;k<first[x.i];k++)if(sm[k]==null)gap++;if(gap*dt>.3)(/[,.;:!?]\s*$/.test(prevN.syl||"")?det.br:det.brk).push({b:x.bar,s:+(gap*dt).toFixed(1)})}}
    if(x.m>=64&&first[x.i]!=null&&e!=null){const fr=[];for(let k=first[x.i];k<=e;k++)if(sm[k]!=null)fr.push(dbs[k]);det.high.push({b:x.bar,c:c.c,db:fr.length?median(fr)-dbMed:null})}
    if(len>=4&&first[x.i]!=null&&e!=null&&e-first[x.i]>15){const seg=sm.slice(first[x.i],e+1),a=seg.slice(Math.floor(seg.length*.2),Math.floor(seg.length*.6)).filter(v=>v!=null),bb=seg.slice(Math.floor(seg.length*.7)).filter(v=>v!=null);
     if(a.length>3&&bb.length>3){const d=Math.round((median(bb)-median(a))*100);if(d<-20)det.sag.push({b:x.bar,c:d})}}}
-  prevN={m:x.m,end:g0+len,i:x.i,e:c&&!c.miss?e:null}});
+  prevN={m:x.m,end:g0+len,i:x.i,e:c&&!c.miss?e:null,syl:lastSyl}});
  return det}
-function lessonIssues(){const out={iss:[],good:[]};if(!aRes)return out;const M=aRes.m,S=aRes.score&&aRes.score.song===(SG&&SG.id)?aRes.score:null,D=S&&S.det,iss=[],good=[];
+/* ===== four checkpoints: neck, support, legato, forward ===== */
+const CPN={neck:"목 힘 빼기",sup:"배로 버티기",leg:"끊지 않고 이어가기",fwd:"밖으로 뻗는 소리"};
+const SELFL=["안 됐어요","반쯤","잘 됐어요"];
+const CPWHY={neck:"높은 음이나 도약에서 소리를 밀면 목과 턱에 힘이 들어가기 쉬워요. 그때 목이 조였는지 떠올려 보세요.",sup:"음 끝이나 도약에서 숨 받침이 먼저 풀렸을 수 있어요.",leg:"숨이 모자랐거나 자음에서 소리가 멈췄을 수 있어요.",fwd:"소리가 뒤로 숨거나 모음이 어두워졌을 수 있어요."};
+const CPF={neck:"높은 음 앞에서 입 안을 하품 시작처럼 넓히고, 그 구간을 한 단계 작게(mp) 2번. 턱을 손가락으로 살짝 받쳐 움직이지 않게 한 뒤 원래 크기로 1번.",sup:"긴 음 하나를 메사 디 보체로 3번(작게→크게→작게). 숨은 입 안을 넓게 두고 입술만 작게 열어 내쉬던 느낌으로, 옆구리를 끝까지 넓힌 채.",leg:"그 구간을 가사 빼고 모음만 이어서 2번, 자음은 짧게 얹어 1번. 숨 쉴 자리를 미리 연필로 정해 두세요.",fwd:"'응(ng)' 허밍에서 입만 열어 '응-아'로 그 구간 첫 음을 3번 잡고, 울림을 윗니·광대 쪽에 둔 채 가사로 1번. 목은 조이지 않게."};
+/* brightness: singing power ratio = strongest peak 2–4 kHz minus strongest peak 0–2 kHz (dB) */
+const FW=1024,HANN=new Float32Array(FW),FRE=new Float32Array(FW),FIM=new Float32Array(FW);for(let i=0;i<FW;i++)HANN[i]=.5-.5*Math.cos(2*Math.PI*i/(FW-1));
+function sprAt(x,o,SR){if(o+FW>x.length)return null;for(let i=0;i<FW;i++){FRE[i]=x[o+i]*HANN[i];FIM[i]=0}
+ for(let i=1,j=0;i<FW;i++){let b=FW>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=FRE[i];FRE[i]=FRE[j];FRE[j]=t;t=FIM[i];FIM[i]=FIM[j];FIM[j]=t}}
+ for(let len=2;len<=FW;len<<=1){const h=len>>1,a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<FW;i+=len){let cr=1,ci=0;for(let j=0;j<h;j++){const u=i+j,v=u+h,tr=FRE[v]*cr-FIM[v]*ci,ti=FRE[v]*ci+FIM[v]*cr;FRE[v]=FRE[u]-tr;FIM[v]=FIM[u]-ti;FRE[u]+=tr;FIM[u]+=ti;const nr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nr}}}
+ const bw=SR/FW,a0=Math.ceil(70/bw),a1=Math.floor(2000/bw),b1=Math.min(FW/2-1,Math.floor(4000/bw));let lo=0,hi=0;
+ for(let i=a0;i<=b1;i++){const p=FRE[i]*FRE[i]+FIM[i]*FIM[i];if(i<=a1){if(p>lo)lo=p}else if(p>hi)hi=p}
+ return lo>0&&hi>0?10*Math.log10(hi/lo):null}
+function sprStats(R){const{sm,spr,dt}=R;if(!spr)return null;const v=[],pv=[],ok=i=>sm[i]!=null&&Number.isFinite(spr[i]);
+ for(let i=0;i<sm.length;i++)if(ok(i)){v.push(spr[i]);pv.push(sm[i])}
+ if(v.length<20)return null;const md=median(v);if(md<-45)return{med:+md.toFixed(1),low:true,hiDiff:null,endDiff:null,n:v.length};const p80=pct(pv,.8),p50=pct(pv,.5),hiV=v.filter((_,i)=>pv[i]>=p80),loV=v.filter((_,i)=>pv[i]<=p50);
+ const ph=[];let s=-1,last=-99;for(let i=0;i<sm.length;i++){if(sm[i]==null)continue;if(s<0||i-last>.25/dt){if(s>=0)ph.push([s,last]);s=i}last=i}if(s>=0)ph.push([s,last]);
+ const d=[];ph.filter(([a,b])=>(b-a+1)*dt>=1.2).forEach(([a,b])=>{const q=Math.max(6,Math.floor((b-a)/4)),f=[],e=[];for(let i=a;i<a+q;i++)if(ok(i))f.push(spr[i]);for(let i=b-q;i<=b;i++)if(ok(i))e.push(spr[i]);if(f.length>=2&&e.length>=2)d.push(median(e)-median(f))});
+ return{med:+median(v).toFixed(1),hiDiff:hiV.length>=8&&loV.length>=8&&p80-p50>=2?+(median(hiV)-median(loV)).toFixed(1):null,endDiff:d.length>=2?+median(d).toFixed(1):null,n:v.length}}
+function sprKind(meta){return(meta&&meta.src==="mic"?"mic":"file")+"-"+(/Android|iPhone|iPad/i.test(navigator.userAgent)?"phone":"pc")}
+function sprPrev(kind){let all=[];try{all=Object.values(entries||{})}catch(e){}const v=all.filter(e=>e&&e.sing&&e.sing.spr!=null&&e.sing.sprKind===kind&&!(aRes&&e.sing.at===aRes.savedAt)).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,5).map(e=>e.sing.spr);
+ return v.length?{med:+median(v).toFixed(1),n:v.length}:null}
+function checkpoints(){if(!aRes)return null;const M=aRes.m,S=aRes.score&&aRes.score.song===(SG&&SG.id)?aRes.score:null,D=S&&S.det;
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,tempo=Number($("sTempo").value)||60,sg=n=>(n>0?"+":"")+n;
+ const C={};for(const k in CPN)C[k]={id:k,name:CPN[k],est:k!=="leg",sig:[],ok:[],data:false};
+ const add=(k,sev,t,fix)=>{C[k].data=true;C[k].sig.push({sev,t,fix})},okk=(k,t)=>{C[k].data=true;C[k].ok.push(t)};
  if(D){
   const asc=D.asc;if(asc.length>=2){const a=Math.round(avg(asc.map(x=>x.c)));
-   if(a<=-25){const w=[...asc].sort((p,q)=>p.c-q.c)[0];iss.push({ax:"음정·방향",sev:-a,s:"위로 뛰는 음의 음정을",t:`위로 뛰는 음(${asc.length}곳)이 평균 ${a}센트 낮았어요. 가장 낮은 곳은 ${bLab(w.b)}마디(${w.c}센트)예요.`,why:"도약 전에 다음 음을 미리 듣지 못했거나, 올라가는 순간 숨 받침이 늦었을 수 있어요.",fix:`${bLab(w.b)}마디 도약만 떼어 립트릴로 5번, '아' 모음으로 3번, 가사로 2번. 뛰기 전 음에서 다음 음을 속으로 먼저 들어 보세요.`})}
-   else if(a>=25){const w=[...asc].sort((p,q)=>q.c-p.c)[0];iss.push({ax:"음정·방향",sev:a,s:"위로 뛰는 음이 뜨는 것을",t:`위로 뛰는 음(${asc.length}곳)이 평균 +${a}센트 높게 떴어요. 가장 높은 곳은 ${bLab(w.b)}마디(+${w.c}센트)예요.`,why:"올라갈 때 숨을 세게 밀었을 수 있어요.",fix:`빨대를 물고 ${bLab(w.b)}마디 도약을 작은 소리로 5번, 같은 숨 느낌으로 가사 2번.`})}
-   else if(Math.abs(a)<=15)good.push({s:"도약도 정확했고",t:`위로 뛰는 음(${asc.length}곳)도 평균 ${sg(a)}센트로 정확했어요.`})}
-  if(D.desc.length>=2){const a=Math.round(avg(D.desc.map(x=>x.c)));if(a<=-25){const w=[...D.desc].sort((p,q)=>p.c-q.c)[0];iss.push({ax:"음정·방향",sev:-a-3,s:"내려오는 음의 받침을",t:`내려오는 음(${D.desc.length}곳)이 평균 ${a}센트 낮게 가라앉았어요(${bLab(w.b)}마디 ${w.c}센트).`,why:"내려오면서 받침을 놓아 버렸을 수 있어요.",fix:`5음 하행(5-4-3-2-1)을 허밍으로 3번, 음을 위에서 내려놓는 느낌으로. 그다음 ${bLab(w.b)}마디를 가사로.`})}}
+   if(a>=25){const w=[...asc].sort((p,q)=>q.c-p.c)[0];add("neck",a,`위로 뛰는 음(${asc.length}곳)이 평균 +${a}센트 높게 떴어요. 가장 높은 곳은 ${bLab(w.b)}마디(+${w.c}센트)예요.`,`빨대를 물고 ${bLab(w.b)}마디 도약을 작은 소리로 5번, 그 가벼운 느낌 그대로 가사로 2번.`)}
+   else if(a<=-25){const w=[...asc].sort((p,q)=>p.c-q.c)[0];add("sup",-a,`위로 뛰는 음(${asc.length}곳)이 평균 ${a}센트 낮았어요. 가장 낮은 곳은 ${bLab(w.b)}마디(${w.c}센트)예요.`,`${bLab(w.b)}마디 도약만 떼어 립트릴로 5번, '아'로 3번, 가사로 2번. 뛰기 전 음에서 옆구리와 아랫배를 넓힌 채 두고 올라가세요.`)}
+   else if(Math.abs(a)<=15)okk("neck",`위로 뛰는 음(${asc.length}곳)이 평균 ${sg(a)}센트로 뜨지도 처지지도 않았어요.`)}
+  if(D.desc.length>=2){const a=Math.round(avg(D.desc.map(x=>x.c)));if(a<=-25){const w=[...D.desc].sort((p,q)=>p.c-q.c)[0];add("sup",-a-3,`내려오는 음(${D.desc.length}곳)이 평균 ${a}센트 낮게 가라앉았어요(${bLab(w.b)}마디 ${w.c}센트).`,`5음 하행(5-4-3-2-1)을 허밍으로 3번, 음을 위에서 내려놓는 느낌으로. 그다음 ${bLab(w.b)}마디를 가사로.`)}}
   if(D.high.length>=2){const hd=D.high.filter(x=>x.db!=null),db=hd.length?Math.round(avg(hd.map(x=>x.db))):0,c=Math.round(avg(D.high.map(x=>x.c))),hb=[...new Set(D.high.map(x=>bLab(x.b)))].slice(0,4).join(", ");
-   if(db>=6)iss.push({ax:"셈여림·파사지오",sev:db*4,s:"높은 음에서 밀어 부르는 것을",t:`E4 위 높은 음(${hb}마디)에서 소리가 평균 +${db}dB 커졌어요${c>15?`. 음정도 +${c}센트 높았어요`:""}.`,why:"높은 음에서 밀어 부르고 있을 수 있어요. 목이 조이는 느낌이 있었는지 떠올려 보세요.",fix:"파사지오(E4–G4) 5음 스케일을 빨대로 3번, 그다음 '우→오' 모음으로 3번. 높은 음을 크게가 아니라 같은 크기로 지나가세요."});
-   else if(db<=-6||c<=-25)iss.push({ax:"셈여림·파사지오",sev:Math.max(-db*4,-c),s:"높은 음에서 소리가 줄어드는 것을",t:`E4 위 높은 음(${hb}마디)에서 `+[db<=-6?`소리가 평균 ${db}dB 작아졌어요`:"",c<=-25?`음정이 평균 ${c}센트 낮았어요`:""].filter(Boolean).join(". ")+".",why:"파사지오에서 공간이 좁아지거나 숨이 먼저 빠졌을 수 있어요.",fix:"파사지오 통과 연습: E4–G4 5음 스케일을 '오' 모음으로 3번, 크기를 그대로 두고 올라가세요."});
-   else if(Math.abs(c)<=20&&Math.abs(db)<4)good.push({s:"높은 음도 고르게 났고",t:`E4 위 높은 음도 음정(${sg(c)}센트)과 크기가 고르게 유지됐어요.`})}
-  if(D.brk.length){const bs=[...new Set(D.brk.map(x=>bLab(x.b)))].slice(0,4);iss.push({ax:"호흡·프레이즈",k:"legato",sev:20+D.brk.length*10,s:"끊기는 레가토를",t:`쉼표가 없는 곳에서 소리가 끊겼어요: ${bs.join(", ")}마디(가장 길게 ${Math.max(...D.brk.map(x=>x.s))}초).`,why:"숨이 모자랐거나 자음에서 소리가 멈췄을 수 있어요. 그 자리에서 숨을 쉬었는지 떠올려 보세요.",fix:`${bs[0]}마디 앞뒤를 가사 빼고 모음만 이어서 2번, 그다음 자음만 짧게 얹어 1번.`})}
-  else if(S.notes>=6)good.push({s:"선이 끊기지 않았고",t:"쉼표가 없는 곳에서 소리가 끊기지 않고 이어졌어요."});
-  if(D.sag.length){const bs=[...new Set(D.sag.map(x=>bLab(x.b)))].slice(0,4);iss.push({ax:"호흡·프레이즈",sev:15+D.sag.length*8,s:"긴 음 끝이 처지는 것을",t:`긴 음 끝에서 음정이 처졌어요: ${bs.join(", ")}마디(가장 크게 ${Math.min(...D.sag.map(x=>x.c))}센트).`,why:"음 끝에서 숨 받침이 먼저 풀렸을 수 있어요.",fix:"그 긴 음만 메사 디 보체로 3번(작게→크게→작게). 숨은 입 안을 넓게 두고 입술만 작게 열어 내쉬던 그 느낌으로 끝까지."})}
-  const T=S.timing;if(T){if(T.withAcc&&((T.late||[]).length||(T.early||[]).length)){const late=(T.late||[]).length>0,lb=late?T.late:T.early;iss.push({ax:"딕션·리듬",sev:12+lb.length*6,s:"반주와 박 맞추기를",t:`반주보다 ${late?"늦은":"빠른"} 마디가 있어요: ${lb.join(", ")}마디.`,why:late?"자음을 준비하느라 모음이 박보다 늦게 나왔을 수 있어요.":"앞 음을 충분히 끌지 않았을 수 있어요.",fix:`빠르기를 ${Math.max(40,tempo-8)}로 낮추고 예비박을 켜서 그 마디를 2번, 원래 빠르기로 1번. 자음은 박 앞에, 모음은 박 위에.`})}
-   else if(T.steady!=null&&T.steady>18)iss.push({ax:"딕션·리듬",sev:T.steady,s:"빠르기 흔들림을",t:`빠르기가 ${T.steady}% 흔들렸어요${T.slow&&T.slow.length?` (늘어진 마디 ${T.slow.join(", ")})`:""}.`,why:"어려운 곳에서 저도 모르게 늘어졌을 수 있어요. 악보의 rit.·allarg. 자리인지도 확인해 보세요.",fix:`반주를 켜고 빠르기 ${Math.max(40,tempo-8)}로 2번 부르며 박에 맞춰 보세요.`});
-   else if(T.steady!=null&&T.steady<=10)good.push({s:"박자도 고르게 갔고",t:`박자가 고르게 유지됐어요(흔들림 ${T.steady}%).`})}
-  if(S.within30>=70)good.unshift({s:"음정 중심이 안정적이었고",t:`악보 음의 ${S.within30}%가 ±30센트 안에 들었어요. 음정 중심이 안정적이에요.`});
-  else if(S.within30<50&&!iss.some(i=>i.ax==="음정·방향"))iss.push({ax:"음정·방향",sev:60-S.within30,s:"선율 음정을",t:`악보 음의 ${S.within30}%만 ±30센트 안에 들었어요(평균 ${S.avgAbs}센트 차이).`,why:"선율을 아직 귀로 다 익히지 못했거나 반주 소리가 마이크에 섞였을 수 있어요.",fix:"'노래 음도 피아노로'를 켜고 그 구간을 허밍으로 2번 따라 부른 뒤 가사로 불러 보세요."})}
+   if(db>=6)add("neck",db*4,`E4 위 높은 음(${hb}마디)에서 소리가 평균 +${db}dB 커졌어요${c>15?`. 음정도 +${c}센트 높았어요`:""}.`,"높은 음 바로 앞 음에서 입 안을 하품 시작처럼 넓혀 두고, 그 높은 음을 한 단계 작게(mp) 3번. 턱을 손가락으로 살짝 받쳐 움직이지 않게 한 뒤 원래 크기로 1번.");
+   else if(c>=20)add("neck",c,`E4 위 높은 음(${hb}마디)이 평균 +${c}센트 높게 떴어요.`,"그 높은 음을 빨대로 작게 3번 잡은 뒤, 같은 가벼움으로 가사 2번.");
+   else if(db<=-6||c<=-25)add("sup",Math.max(-db*4,-c),`E4 위 높은 음(${hb}마디)에서 `+[db<=-6?`소리가 평균 ${db}dB 작아졌어요`:"",c<=-25?`음정이 평균 ${c}센트 낮았어요`:""].filter(Boolean).join(". ")+".","E4–G4 5음 스케일을 '오' 모음으로 3번, 크기를 그대로 두고 올라가세요. 올라갈수록 옆구리를 더 넓히는 느낌으로.");
+   else okk("neck",`E4 위 높은 음에서 크게 밀거나 뜨지 않았어요(음정 ${sg(c)}센트, 크기 ${sg(db)}dB).`)}
+  if(D.brk.length){const bs=[...new Set(D.brk.map(x=>bLab(x.b)))].slice(0,4);add("leg",20+D.brk.length*10,`쉼표도 가사 쉼표도 없는 곳에서 소리가 끊겼어요: ${bs.join(", ")}마디(가장 길게 ${Math.max(...D.brk.map(x=>x.s))}초).`,`${bs[0]}마디 앞뒤를 가사 빼고 모음만 이어서 2번, 그다음 자음만 짧게 얹어 1번.`)}
+  else if(S.notes>=6)okk("leg","쉼표가 없는 곳에서 소리가 끊기지 않고 이어졌어요.");
+  if(D.br&&D.br.length)okk("leg",`가사 쉼표 자리에서 ${D.br.length}번 숨을 쉬었어요(${[...new Set(D.br.map(x=>bLab(x.b)))].slice(0,4).join(", ")}마디). 숨 쉬어도 되는 자리예요.`);
+  if(D.sag.length){const bs=[...new Set(D.sag.map(x=>bLab(x.b)))].slice(0,4);add("sup",15+D.sag.length*8,`긴 음 끝에서 음정이 처졌어요: ${bs.join(", ")}마디(가장 크게 ${Math.min(...D.sag.map(x=>x.c))}센트).`,"그 긴 음만 메사 디 보체로 3번(작게→크게→작게). 숨은 입 안을 넓게 두고 입술만 작게 열어 내쉬던 그 느낌으로 끝까지.")}
+  else if(S.notes>=6)okk("sup","긴 음 끝에서 음정이 처지지 않았어요.")}
  else{
-  if(M.tendency<=-12)iss.push({ax:"음정·방향",sev:-M.tendency+10,s:"전체 음정을",t:`전체적으로 ${M.tendency}센트 낮은 편이에요.`,why:"받침이 약하거나 피곤할 때 자주 생겨요.",fix:"허밍으로 5음 스케일 3번, 한 음씩 피아노 음과 맞춰 보세요."});
-  else if(M.tendency>=12)iss.push({ax:"음정·방향",sev:M.tendency+10,s:"전체 음정을",t:`전체적으로 +${M.tendency}센트 높은 편이에요.`,why:"숨을 세게 밀 때 자주 생겨요.",fix:"빨대 발성으로 같은 구간을 작게 2번 부른 뒤 다시 불러 보세요."});
-  else if(M.avgCents!=null&&M.avgCents<=15)good.push({s:"음정 중심이 좋았고",t:`오래 낸 음들이 평균 ${M.avgCents}센트 안으로 반음 중심에 가까웠어요.`});
-  if(M.sag.long&&M.sag.sag/M.sag.long>=.3)iss.push({ax:"호흡·프레이즈",sev:30,s:"긴 음 끝이 처지는 것을",t:`긴 음 ${M.sag.long}개 중 ${M.sag.sag}개가 끝에서 처졌어요.`,why:"음 끝에서 숨 받침이 먼저 풀렸을 수 있어요.",fix:"긴 음 하나를 메사 디 보체로 3번(작게→크게→작게), 입술만 작게 열어 내쉬던 느낌으로 끝까지."})}
- if(M.onset.notes>=4&&M.onset.scoop/M.onset.notes>=.3)iss.push({ax:"음정·방향",sev:18+M.onset.scoop*3,s:"음 시작을",t:`음 시작 ${M.onset.notes}개 중 ${M.onset.scoop}개가 아래에서 밀어 올렸어요.`,why:"첫 음을 미리 듣지 못하고 소리부터 냈을 수 있어요.",fix:"아래 '오래 낸 음' 칩을 눌러 음을 듣고, '아'로 짧게 5번 바로 그 높이에서 시작해 보세요."});
- else if(M.onset.notes>=4&&M.onset.scoop===0)good.push({s:"음 시작이 깔끔했고",t:"음을 아래에서 밀어 올리지 않고 바로 그 높이에서 시작했어요."});
- const v=M.vib;if(v.withVib){if(v.wide>=Math.max(2,v.withVib/2))iss.push({ax:"셈여림·파사지오",sev:16,s:"넓은 비브라토를",t:`비브라토 폭이 넓은 음이 ${v.wide}개예요(보통 ±${v.extent}센트).`,why:"긴 음에서 힘이 들어가거나 숨이 출렁였을 수 있어요.",fix:"한 음을 메사 디 보체로 작게 시작해 키우기 3번, 흔들림이 넓어지기 직전까지만."});
-  else if(v.rate>=4.5&&v.rate<=7.5&&v.extent>=25&&v.extent<=90)good.push({s:"비브라토가 자연스러웠고",t:`비브라토가 자연스러워요(초당 ${v.rate}번, ±${v.extent}센트).`})}
- if(M.phrases.longest>=6&&!iss.some(i=>i.ax==="호흡·프레이즈"))good.push({s:"숨을 길게 이었고",t:`가장 긴 프레이즈를 ${M.phrases.longest}초 동안 한 숨으로 이었어요.`});
- if(M.dyn.range>=12)good.push({s:"강약이 살아 있었고",t:`셈여림 폭이 ${M.dyn.range}dB로 강약이 살아 있었어요.`});
- iss.sort((a,b)=>b.sev-a.sev);const seen=new Set();iss.forEach(i=>{const kk=i.k||i.ax;if(out.iss.length<3&&!seen.has(kk)){seen.add(kk);out.iss.push(i)}});out.good=good.slice(0,2);return out}
+  if(M.tendency>=12)add("neck",M.tendency+10,`전체적으로 +${M.tendency}센트 높은 편이에요.`,"빨대 발성으로 같은 구간을 작게 2번 부른 뒤 다시 불러 보세요.");
+  else if(M.tendency<=-12)add("sup",-M.tendency+10,`전체적으로 ${M.tendency}센트 낮은 편이에요.`,"허밍으로 5음 스케일 3번, 옆구리를 넓힌 채 한 음씩 피아노 음과 맞춰 보세요.");
+  if(M.sag.long){if(M.sag.sag/M.sag.long>=.3)add("sup",30,`긴 음 ${M.sag.long}개 중 ${M.sag.sag}개가 끝에서 처졌어요.`,"긴 음 하나를 메사 디 보체로 3번(작게→크게→작게), 입술만 작게 열어 내쉬던 느낌으로 끝까지.");else okk("sup",`긴 음 ${M.sag.long}개 중 ${M.sag.long-M.sag.sag}개가 끝까지 음정을 지켰어요.`)}
+  if(M.phrases.count>=3){if(M.phrases.count>=6&&M.phrases.median<2)add("leg",15,`프레이즈가 보통 ${M.phrases.median}초로 짧게 나뉘었어요(${M.phrases.count}개).`,"두 프레이즈를 한 숨으로 이어서 2번, 처음엔 모음만으로.");else okk("leg",`프레이즈가 보통 ${M.phrases.median}초, 가장 긴 것 ${M.phrases.longest}초였어요.`)}}
+ if(M.onset.notes>=4){if(M.onset.scoop/M.onset.notes>=.3)add("neck",18+M.onset.scoop*3,`음 시작 ${M.onset.notes}개 중 ${M.onset.scoop}개가 아래에서 밀어 올렸어요.`,"첫 음을 피아노로 듣고 '아'로 짧게 5번, 바로 그 높이에서 시작해 보세요. 시작 전에 턱과 어깨를 한 번 털고.");else if(M.onset.scoop===0)okk("neck","음을 아래에서 밀어 올리지 않고 바로 그 높이에서 시작했어요.")}
+ const v=M.vib;if(v.withVib){if(v.fast>=2)add("neck",15,`빠르고 좁은 떨림(초당 7.5번 넘게)이 ${v.fast}개 음에 있었어요.`,"긴 음 하나를 허밍으로 작게 시작해, 떨림을 일부러 만들지 말고 숨만 흘려 보내며 3번.");
+  if(v.wide>=Math.max(2,v.withVib/2))add("sup",16,`비브라토 폭이 넓은 음이 ${v.wide}개예요(보통 ±${v.extent}센트).`,"한 음을 메사 디 보체로 작게 시작해 키우기 3번, 흔들림이 넓어지기 직전까지만.");
+  else if(v.rate>=4.5&&v.rate<=7.5&&v.extent>=25&&v.extent<=90)okk("neck",`비브라토가 자연스러워요(초당 ${v.rate}번, ±${v.extent}센트). 목이 소리를 잡고 있으면 잘 안 나오는 모양이에요.`)}
+ if(M.dyn.phraseEnd!=null&&M.dyn.phraseEnd<=-6)add("sup",12-M.dyn.phraseEnd,`프레이즈 끝에서 소리가 평균 ${M.dyn.phraseEnd}dB 줄었어요. 악보에 dim.이 있는 곳이면 괜찮아요.`,"프레이즈 마지막 음을 두 박 더 끌며 크기를 그대로 3번. 숨을 더 마시지 말고, 넓힌 옆구리를 끝까지 그대로.");
+ if(M.phrases.longest>=6&&!C.sup.sig.length)okk("sup",`가장 긴 프레이즈를 ${M.phrases.longest}초 동안 한 숨으로 이었어요.`);
+ const P=M.spr&&!M.spr.low?M.spr:null;if(M.spr&&M.spr.low)C.fwd.ok.push("이 녹음은 2–4kHz 성분이 거의 없어서 밝기를 잴 수 없었어요. 마이크나 파일 압축 때문일 수 있어요.");if(P){const prev=sprPrev(aRes.sprKind);C.fwd.data=true;
+  if(P.hiDiff!=null&&P.hiDiff<=-4)add("fwd",14-P.hiDiff*2,`높은 음에서 소리 밝기(2–4kHz)가 다른 음보다 ${P.hiDiff}dB 낮아졌어요.`,"'응(ng)' 허밍으로 그 높은 음을 잡고 입만 열어 '응-아'로 3번. 울림은 윗니와 광대 쪽에 두고 목은 조이지 않기.");
+  if(P.endDiff!=null&&P.endDiff<=-4)add("fwd",12-P.endDiff*2,`프레이즈 끝으로 갈수록 소리 밝기가 ${P.endDiff}dB 떨어졌어요.`,"프레이즈 끝 음을 '응-아'로 이어 붙여, 끝까지 울림을 앞에 둔 채 3번.");
+  let pv="";if(prev){const d=+(P.med-prev.med).toFixed(1);if(d<=-3)add("fwd",10-d,`지난 기록(같은 방식 녹음 ${prev.n}번) 평균보다 밝기가 ${d}dB 낮았어요.`,"'응-아' 3번으로 울림을 앞에 모은 뒤 같은 구간을 다시 불러, 밝기가 돌아오는지 보세요.");else if(d>=3)okk("fwd",`지난 기록(같은 방식 녹음 ${prev.n}번) 평균보다 밝기가 +${d}dB 높아졌어요.`);else pv=`, 지난 기록과 비슷함`}
+  if(!C.fwd.sig.length)okk("fwd",`높은 음과 프레이즈 끝에서도 밝기가 크게 줄지 않았어요(이번 값 ${P.med}dB${prev?pv:" · 저장해 두면 다음부터 지난번과 비교해 드려요"}).`)}
+ const self=aRes.self||{};
+ for(const k in C){const c=C[k];c.sig.sort((a,b)=>b.sev-a.sev);c.sev=c.sig.length?c.sig[0].sev:0;c.self=self[k]==null?null:self[k];c.pri=c.sev+(c.self===0?25:c.self===1?8:0)}
+ let other=null;if(S){const T=S.timing;if(S.within30<50)other={t:`악보 음의 ${S.within30}%만 ±30센트 안에 들었어요(평균 ${S.avgAbs}센트 차이).`,fix:"'노래 음도 피아노로'를 켜고 그 구간을 허밍으로 2번 따라 부른 뒤 가사로 불러 보세요."};
+  else if(T&&T.withAcc&&((T.late||[]).length||(T.early||[]).length)){const late=(T.late||[]).length>0,lb=late?T.late:T.early;other={t:`반주보다 ${late?"늦은":"빠른"} 마디가 있어요: ${lb.join(", ")}마디.`,fix:`빠르기를 ${Math.max(40,tempo-8)}로 낮추고 예비박을 켜서 그 마디를 2번, 원래 빠르기로 1번. 자음은 박 앞에, 모음은 박 위에.`}}
+  else if(T&&T.steady!=null&&T.steady>18)other={t:`빠르기가 ${T.steady}% 흔들렸어요${T.slow&&T.slow.length?` (늘어진 마디 ${T.slow.join(", ")})`:""}. 악보의 rit.·allarg. 자리인지도 확인해 보세요.`,fix:`반주를 켜고 빠르기 ${Math.max(40,tempo-8)}로 2번 부르며 박에 맞춰 보세요.`}}
+ const list=Object.values(C),top=list.filter(c=>c.sig.length||c.self===0).sort((a,b)=>b.pri-a.pri)[0]||null;
+ return{C,list,top,other,S}}
+function cmpSelf(c){if(c.self==null)return"";const s=c.sig.length>0;
+ if(c.self===2)return s?"느낌은 괜찮았는데 수치에는 신호가 있어요. 녹음을 다시 들어 그 자리를 확인해 보세요.":"느낌과 수치가 둘 다 좋아요.";
+ if(c.self===0)return s?"느낌과 수치가 같은 쪽을 가리켜요. 오늘은 이것부터 다듬어요.":c.est?"수치로는 안 보였지만, 이건 몸의 느낌이 더 정확할 수 있어요. 그 구간만 천천히 다시 불러 보세요.":"수치로는 끊긴 곳이 안 보였어요. 숨이 모자라 힘들었다면 숨 쉴 자리를 미리 정해 보세요.";
+ return s?"반쯤 됐다고 느꼈고, 수치에도 다듬을 곳이 보여요.":"반쯤 됐다고 느꼈어요. 수치로는 큰 신호가 없어요."}
+function check4Save(){const K=checkpoints();if(!K)return null;const o={};K.list.forEach(c=>{o[c.id]={sig:c.sig.length,self:c.self}});return o}
 function markerNotes(){const mk=aRes&&aRes.meta.marks;if(!mk||!mk.length)return[];const{sm,dt}=aRes;
  return mk.slice(0,6).map(k=>{const i0=Math.max(0,Math.floor((k.t-1.5)/dt)),i1=Math.min(sm.length-1,Math.ceil((k.t+.5)/dt));let run=0,maxRun=0;
   for(let i=i0;i<=i1;i++){if(sm[i]==null){run++;maxRun=Math.max(maxRun,run)}else run=0}
@@ -628,20 +666,28 @@ function markerNotes(){const mk=aRes&&aRes.meta.marks;if(!mk||!mk.length)return[
   const parts=[];if(cc!=null&&Math.abs(cc)>25)parts.push(`악보 음보다 ${cc>0?"+":""}${cc}센트`);if(maxRun*dt>.3)parts.push(`소리가 ${(maxRun*dt).toFixed(1)}초 끊김`);
   const where=(k.bar!=null&&SG?bLab(k.bar)+"마디, ":"")+fmtT(Math.max(0,k.t));
   return{where,txt:parts.length?parts.join(", "):"음정과 소리 이어짐은 크게 흔들리지 않았어요. 긴장이나 숨 느낌은 수치로 안 보이니 그 자리만 천천히 다시 불러 보세요."}})}
-function renderLesson(){const el=$("aLesson");if(!el||!aRes)return;const L=lessonIssues(),S=aRes.score&&aRes.score.song===(SG&&SG.id)?aRes.score:null,mk=markerNotes();
+function renderLesson(){const el=$("aLesson");if(!el||!aRes)return;const K=checkpoints(),{list,top,other,S}=K,mk=markerNotes();
  const head=S?`${SG.title} ${bLab(S.from)}–${bLab(S.to)}마디`:"자유롭게 부른 노래";
- const g0=L.good[0],i0=L.iss[0];
- const tot=i0?`${g0?g0.s+", ":""}다음엔 ${i0.s} 먼저 다듬어 봐요.`:g0?`${g0.s.replace(/고$/,"어요.").replace(/았어요\.$/,"았어요.")} 크게 고칠 곳은 보이지 않았어요. 이제 셈여림 표시와 가사 표현에 마음을 써 보세요.`:"측정할 소리가 적어서 총평을 쓰기 어려워요. 조금 더 길게 불러 보세요.";
- const rx=i0?i0.fix:"같은 구간을 악보의 셈여림 표시(p, mf, cresc.)대로 한 번 더 부르고, 녹음을 다시 들어 보세요.";
+ const goods=list.filter(c=>!c.sig.length&&c.data&&c.self!==0).map(c=>c.name);
+ const pitch=S&&S.within30>=70?`악보 음의 ${S.within30}%가 ±30센트 안에 들어 음정 중심은 안정적이었어요. `:"";
+ const tot=pitch+(top?`${goods.length?goods.join("·")+" 쪽은 괜찮았고, ":""}오늘은 '${top.name}'부터 다듬어 봐요.`:goods.length?"네 가지 모두 크게 걸리는 신호가 없었어요. 이제 셈여림 표시와 가사 표현에 마음을 써 보세요.":"측정할 소리가 적어서 총평을 쓰기 어려워요. 조금 더 길게 불러 보세요.");
+ const rx=top?(top.sig.length?top.sig[0].fix:CPF[top.id]):other?other.fix:"같은 구간을 악보의 셈여림 표시(p, mf, cresc.)대로 한 번 더 부르고, 녹음을 다시 들어 보세요.";
  const memos=S?memoFor(S.from,S.to).slice(0,2):[];
- let h=`<div class="lh">레슨 노트 · ${esc(head)}</div><p><b>총평</b> ${esc(tot)}</p>`;
- if(L.good.length)h+=`<p class="lt">좋았던 점</p><ul>${L.good.map(g=>`<li>${esc(g.t)}</li>`).join("")}</ul>`;
- if(L.iss.length)h+=`<p class="lt">고칠 점</p><ol>${L.iss.map(i=>`<li><b>[${esc(i.ax)}]</b> ${esc(i.t)} <span class="why">${esc(i.why)}</span><span class="fix">해 볼 것: ${esc(i.fix)}</span></li>`).join("")}</ol>`;
+ const st=c=>c.sig.length?"다듬기":c.data?"좋음":"근거 적음";
+ let h=`<div class="lh">레슨 노트 · ${esc(head)}</div><p><b>총평</b> ${esc(tot)}</p><p class="hint" style="margin:4px 0 6px">부른 직후의 느낌을 네 칸에서 하나씩 골라 주세요. 소리로 본 것과 따로 적고 둘을 비교해 드려요.</p>`;
+ list.forEach((c,i)=>{const items=[...c.sig.map(x=>`<li>${esc(x.t)}</li>`),...c.ok.slice(0,2).map(t=>`<li class="ok">${esc(t)}</li>`)];const cs=cmpSelf(c);
+  h+=`<div class="cp${c.sig.length?" warn":""}"><div class="cph"><b>${i+1}. ${esc(c.name)}</b><span class="tag">${c.est?"소리로 짐작":"소리로 잼"} · ${st(c)}</span></div>`+
+   `<p class="cpl">소리로 본 것</p><ul>${items.join("")||"<li>판단할 근거가 적었어요.</li>"}</ul>`+
+   (c.sig.length?`<p class="why">${esc(CPWHY[c.id])}</p><span class="fix">해 볼 것: ${esc(c.sig[0].fix)}</span>`:"")+
+   `<div class="selfrow" role="group" aria-label="${esc(c.name)} 내 느낌"><span class="cpl">내 느낌</span>${[2,1,0].map(v=>`<button type="button" class="sc${c.self===v?" on":""}" data-self="${c.id}:${v}" aria-pressed="${c.self===v}">${SELFL[v]}</button>`).join("")}</div>`+
+   (cs?`<p class="cmp">${esc(cs)}</p>`:"")+`</div>`});
+ if(other)h+=`<p class="lt">그 밖에 (음정·박자)</p><p>${esc(other.t)}<span class="fix">해 볼 것: ${esc(other.fix)}</span></p>`;
  if(mk.length)h+=`<p class="lt">표시한 곳</p><ul>${mk.map(k=>`<li><b>${esc(k.where)}</b> ${esc(k.txt)}</li>`).join("")}</ul>`;
  if(memos.length)h+=`<p class="lt">이 구간 코치 메모</p><ul>${memos.map(([a,b,t])=>`<li>${a===b?a:a+"–"+b}마디: ${esc(t)}</li>`).join("")}</ul>`;
- h+=`<p class="rx"><b>오늘의 처방</b> ${esc(rx)}</p><p class="hint" style="margin:6px 0 0">소리를 직접 들은 게 아니라 잰 수치로 쓴 노트예요. 모음 모양, 자음, 턱·혀의 긴장, 음색은 잴 수 없어서 '~일 수 있어요'로만 적었어요.</p>`;
+ h+=`<p class="rx"><b>오늘의 처방</b> ${esc(rx)}</p><p class="hint" style="margin:6px 0 0">목 힘, 배 버팀, 뻗는 소리는 소리로 직접 잴 수 없어서 음정·크기·밝기(2–4kHz) 변화로 짐작한 거예요. 그래서 '~일 수 있어요'로만 적었어요. 밝기는 모음과 마이크에 따라서도 달라지니 같은 기기, 같은 구간끼리 비교해 주세요. 끊김만 소리로 직접 잰 값이에요.</p>`;
  el.innerHTML=h;
- lessonText=["레슨 노트 · "+head,"총평: "+tot,...(L.good.length?["좋았던 점:",...L.good.map(g=>"- "+g.t)]:[]),...(L.iss.length?["고칠 점:",...L.iss.map((i,k)=>`${k+1}. [${i.ax}] ${i.t} ${i.why} 해 볼 것: ${i.fix}`)]:[]),...(mk.length?["표시한 곳:",...mk.map(k=>"- "+k.where+": "+k.txt)]:[]),"오늘의 처방: "+rx].join("\n")}
+ lessonText=["레슨 노트 · "+head,"총평: "+tot,...list.map((c,i)=>`${i+1}. ${c.name} (${c.est?"소리로 짐작":"소리로 잼"} · ${st(c)}): `+([...c.sig.map(x=>x.t),...c.ok.slice(0,1)].join(" ")||"판단할 근거가 적었어요.")+(c.sig.length?" 해 볼 것: "+c.sig[0].fix:"")+(c.self!=null?` / 내 느낌: ${SELFL[c.self]}. ${cmpSelf(c)}`:"")),...(other?["그 밖에: "+other.t]:[]),...(mk.length?["표시한 곳:",...mk.map(k=>"- "+k.where+": "+k.txt)]:[]),"오늘의 처방: "+rx].join("\n")}
+$("aLesson").addEventListener("click",e=>{const b=e.target.closest("[data-self]");if(!b||!aRes)return;const[k,v]=b.dataset.self.split(":"),n=Number(v);aRes.self=aRes.self||{};aRes.self[k]=aRes.self[k]===n?null:n;renderLesson();const nb=$("aLesson").querySelector(`[data-self="${k}:${v}"]`);if(nb)nb.focus({preventScroll:true})});
 /* ===== recording playback / download ===== */
 function wavBlob(x,sr){const dec=sr>=44100?2:1,n=Math.floor(x.length/dec),r=Math.round(sr/dec),b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
@@ -709,9 +755,9 @@ async function analyzeData(data,meta){
  const SR=16000,W=1024,HOP=320,n=Math.floor((data.length-W-240)/HOP);
  if(n<5){$("aMsg").textContent="녹음이 너무 짧아요.";return}
  let peak=0;for(let i=0;i<data.length;i+=50)peak=Math.max(peak,Math.abs(data[i]));const thr=Math.max(.006,peak*.06);
- const pts=new Array(n).fill(null),dbs=new Float32Array(n);
+ const pts=new Array(n).fill(null),dbs=new Float32Array(n),spr=new Float32Array(n).fill(NaN);
  for(let k=0;k<n;k++){if(k%150===0){$("aMsg").textContent="분석 중… "+Math.round(k/n*100)+"%";await new Promise(r=>setTimeout(r,0))}
-  const o=k*HOP;let rms=0;for(let i=0;i<W;i+=4)rms+=data[o+i]**2;rms=Math.sqrt(rms/(W/4));dbs[k]=20*Math.log10(rms+1e-9);if(rms<thr)continue;pts[k]=yin(data,o,SR,W)}
+  const o=k*HOP;let rms=0;for(let i=0;i<W;i+=4)rms+=data[o+i]**2;rms=Math.sqrt(rms/(W/4));dbs[k]=20*Math.log10(rms+1e-9);if(rms<thr)continue;pts[k]=yin(data,o,SR,W);if(pts[k]!=null&&!(k&1)){const q=sprAt(data,o,SR);if(q!=null)spr[k]=q}}
  const sm=pts.map((v,i)=>{if(v==null)return null;const w=[];for(let j=i-2;j<=i+2;j++)if(pts[j]!=null)w.push(pts[j]);w.sort((x,y)=>x-y);return w[w.length>>1]});
  for(let i=1;i<sm.length;i++)if(sm[i]!=null&&sm[i-1]!=null&&Math.abs(sm[i]-sm[i-1])>9)sm[i]=null;
  const dt=HOP/SR,notes=[];let st=-1,acc=[];
@@ -719,7 +765,7 @@ async function analyzeData(data,meta){
  for(let i=0;i<sm.length;i++){const v=sm[i];if(v==null){flush();continue}if(st<0){st=i;acc=[v];continue}const cur=Math.round(acc.reduce((x,y)=>x+y,0)/acc.length);if(Math.abs(v-cur)>.6){flush();st=i;acc=[v]}else acc.push(v)}
  flush();
  if(sm.filter(v=>v!=null).length<10){$("aMsg").textContent="노래 소리를 거의 찾지 못했어요. 마이크를 가까이 두고 다시 불러 보세요.";return}
- aRes={sm,raw:pts,dbs,dt,notes,meta,dur:n*dt};aRes.m=measure(aRes);cmp=null;lastFb="";$("fbOut").textContent="";$("fbMsg").textContent=sampleNs?"":NOFB;
+ aRes={sm,raw:pts,dbs,spr,dt,notes,meta,dur:n*dt,self:{},sprKind:sprKind(meta)};aRes.m=measure(aRes);cmp=null;lastFb="";$("fbOut").textContent="";$("fbMsg").textContent=sampleNs?"":NOFB;
  showResults();
  if(meta.score)compareScore(meta.score.from,meta.score.to,meta.score);
  $("aMsg").textContent=meta.label+" · "+Math.round(aRes.dur)+"초 분석 완료"+(meta.cut?" (앞 6분만)":"");
@@ -746,7 +792,7 @@ function measure(R){const{sm,dbs,dt,notes}=R,M={};
  // onsets (scoop from below) and sagging ends
  let scoop=0,ons=0,sag=0,longN=0;notes.forEach(x=>{const seg=sm.slice(x.i0,x.i0+x.n);if(seg.length>=8){ons++;const f=seg.slice(0,5).filter(v=>v!=null);if(f.length&&(median(f)-x.mean)*100<-40)scoop++}
   if(x.len>=.6){longN++;const a=seg.slice(Math.floor(seg.length*.2),Math.floor(seg.length*.6)).filter(v=>v!=null),b=seg.slice(Math.floor(seg.length*.7)).filter(v=>v!=null);if(a.length&&b.length&&(median(b)-median(a))*100<-20)sag++}});
- M.onset={notes:ons,scoop};M.sag={long:longN,sag};return M}
+ M.onset={notes:ons,scoop};M.sag={long:longN,sag};M.spr=sprStats(R);return M}
 function showResults(){const R=aRes,M=R.m;
  $("aStats").innerHTML=[[M.hi!=null?midiName(M.hi):"–","가장 높은 안정음"],[M.lo!=null?midiName(M.lo):"–","가장 낮은 안정음"],[M.avgCents!=null?M.avgCents+"센트":"–","평균 음정 오차 (반음 기준)"],[M.tendency>8?"높은 편":M.tendency<-8?"낮은 편":"고름","전체 경향 ("+(M.tendency>0?"+":"")+M.tendency+")"]].map(([b,t])=>`<div class="stat"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("");
  const top=[...R.notes].sort((x,y)=>y.len-x.len).slice(0,16).sort((x,y)=>x.t-y.t);
@@ -757,7 +803,7 @@ function showResults(){const R=aRes,M=R.m;
   ["셈여림 폭",`${M.dyn.range}dB`+(M.dyn.phraseEnd!=null?` · 프레이즈 끝에서 ${M.dyn.phraseEnd>0?"+":""}${M.dyn.phraseEnd}dB`:"")],
   ["비브라토",v.withVib?`오래 낸 음 ${v.held}개 중 ${v.withVib}개 · 초당 ${v.rate}번 · 폭 ±${v.extent}센트`:v.held?`오래 낸 음 ${v.held}개에서 뚜렷한 비브라토 없음`:"0.7초 넘게 낸 음이 없음"],
   ["음 시작",M.onset.notes?`${M.onset.notes}개 중 ${M.onset.scoop}개가 아래에서 밀어 올림`:"–"],
-  ["긴 음 끝",M.sag.long?`${M.sag.long}개 중 ${M.sag.sag}개가 끝에서 처짐`:"–"]];
+  ["긴 음 끝",M.sag.long?`${M.sag.long}개 중 ${M.sag.sag}개가 끝에서 처짐`:"–"],["소리 밝기",M.spr&&M.spr.low?"잴 수 없음 (2–4kHz 성분이 거의 없음)":M.spr?`${M.spr.med}dB (2–4kHz, 클수록 밝음)`+(M.spr.hiDiff!=null?` · 높은 음에서 ${M.spr.hiDiff>0?"+":""}${M.spr.hiDiff}dB`:"")+(M.spr.endDiff!=null?` · 프레이즈 끝 ${M.spr.endDiff>0?"+":""}${M.spr.endDiff}dB`:""):"–"]];
  $("aMetrics").innerHTML=rows.map(([k,t])=>`<div class="mrow"><b>${k}</b><span>${esc(t)}</span></div>`).join("");
  $("aScoreSum").innerHTML="";$("aOut").hidden=false;renderLesson();drawPitch()}
 function drawPitch(){const sv=$("aSvg");if(!aRes||!sv.clientWidth)return;const W=sv.clientWidth,H=sv.clientHeight,{sm,dt}=aRes;
@@ -890,13 +936,13 @@ function summary(){const R=aRes,M=R.m,S=R.score;const o={곡:S?`${SG.full} ${bLa
  음시작:{음수:M.onset.notes,아래에서밀어올림:M.onset.scoop},긴음끝:{긴음수:M.sag.long,끝에서처짐:M.sag.sag}};
  if(S){o.악보비교={비교한음수:S.notes,"±30센트안비율%":S.within30,평균차이센트:S.avgAbs,옥타브차:S.octave,많이벗어난음:S.worst,많이벗어난마디:S.worstBars,마디별상대음량dB:S.barLoud.slice(0,40),박자:S.timing,설정빠르기:S.sc&&S.sc.tempo||null};
   o.악보표시={};const MK=SG.marks||{};for(let b=S.from;b<=S.to;b++){const L=bLab(b);if(MK[L])o.악보표시[L]=MK[L]}const cm=memoFor(S.from,S.to);if(cm.length)o.코치메모=cm.map(([a,b,t])=>(a===b?a:a+"–"+b)+"마디: "+t)}
- const LI=lessonIssues();if(LI.iss.length)o.레슨후보=LI.iss.map(i=>`[${i.ax}] ${i.t}`);const MN=markerNotes();if(MN.length)o.표시한곳=MN.map(k=>`${k.where}: ${k.txt}`);
+ const CK=checkpoints();if(CK){o.네가지체크={};CK.list.forEach(c=>{o.네가지체크[c.name]={측정:c.est?"소리로 짐작(직접 잴 수 없음)":"소리로 직접 잼",신호:c.sig.map(x=>x.t),괜찮았던점:c.ok.slice(0,2),내느낌:c.self==null?"안 고름":SELFL[c.self]}});if(CK.other)o.그밖에=CK.other.t}if(M.spr&&M.spr.low)o.소리밝기="잴 수 없음(녹음에 2–4kHz 성분이 거의 없음)";else if(M.spr)o.소리밝기={설명:"2–4kHz 최고 봉우리와 0–2kHz 최고 봉우리의 차(dB, 클수록 밝음). 모음과 마이크에 따라서도 달라짐",이번값dB:M.spr.med,높은음에서차이dB:M.spr.hiDiff,프레이즈끝변화dB:M.spr.endDiff};const MN=markerNotes();if(MN.length)o.표시한곳=MN.map(k=>`${k.where}: ${k.txt}`);
  return o}
 const sampleNs=null,NOFB="";$("fbBtn").textContent="결과 복사 (채팅에 붙여 넣기)";
 $("fbBtn").addEventListener("click",async()=>{if(!aRes)return;const txt="성악 연습 측정 결과예요. 이 수치로 피드백해 주세요.\n"+JSON.stringify(summary());
  try{await navigator.clipboard.writeText(txt);$("fbMsg").textContent="복사했어요. Claude 채팅에 붙여 넣으면 피드백을 받을 수 있어요."}catch(e){$("fbOut").textContent=txt;$("fbMsg").textContent="복사가 막혀서 아래에 결과를 띄웠어요. 길게 눌러 전체 선택한 뒤 복사해 주세요."}});
 $("fbSave").addEventListener("click",()=>{if(!aRes)return;const M=aRes.m,S=aRes.score;
- curSing={at:new Date().toISOString(),src:aRes.meta.src,range:S?`${bLab(S.from)}–${bLab(S.to)}`:null,song:S?SG.title:null,key:S?keyName():null,sec:Math.round(aRes.dur),hi:M.hi,avgCents:M.avgCents,within30:S?S.within30:null,scoreAvg:S?S.avgAbs:null,bpm:S&&S.timing?S.timing.bpm||null:null,vib:M.vib.rate?{rate:M.vib.rate,ext:M.vib.extent}:null,phraseLong:M.phrases.longest,dynRange:M.dyn.range,worst:S?S.worst.slice(0,3):null,fb:(lastFb||lessonText||"").slice(0,2500)};
+ curSing={at:new Date().toISOString(),src:aRes.meta.src,range:S?`${bLab(S.from)}–${bLab(S.to)}`:null,song:S?SG.title:null,key:S?keyName():null,sec:Math.round(aRes.dur),hi:M.hi,avgCents:M.avgCents,within30:S?S.within30:null,scoreAvg:S?S.avgAbs:null,bpm:S&&S.timing?S.timing.bpm||null:null,vib:M.vib.rate?{rate:M.vib.rate,ext:M.vib.extent}:null,phraseLong:M.phrases.longest,dynRange:M.dyn.range,worst:S?S.worst.slice(0,3):null,spr:M.spr&&!M.spr.low?M.spr.med:null,sprKind:aRes.sprKind||null,check4:check4Save(),fb:(lastFb||lessonText||"").slice(0,2500)};aRes.savedAt=curSing.at;
  if(S&&!$("song").value)$("song").value=SG.title;$("fbMsg").textContent="오늘 기록에 노래 분석을 붙여 저장했어요. 맨 위 저장 버튼 옆에 결과가 보이고, '지난 기록'에서 다시 볼 수 있어요.";
  const f=$("f");if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event("submit",{cancelable:true}))});
 /* copy export */
