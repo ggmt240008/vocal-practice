@@ -69,8 +69,20 @@ button.small{min-height:36px;padding:6px 12px;font-size:14px}
 .cshow small{color:var(--mute);font-size:14px}
 .cshow.hold b{color:var(--red)}
 .bars2{display:flex;gap:8px;padding:12px 2px;scroll-snap-type:x proximity;overflow-x:auto;position:relative;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
-.spbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;display:none;align-items:center;gap:12px;background:var(--card);border:2px solid var(--red);border-radius:16px;padding:8px 8px 8px 16px;box-shadow:0 6px 24px rgba(0,0,0,.28);max-width:calc(100% - 24px)}
-.spbar.on{display:flex}.spbar b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabbar{position:sticky;top:0;z-index:40;background:var(--bg);padding:8px 0;margin:-8px 0 10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs [role=tab]{flex:1 0 auto;min-height:48px;border-radius:12px;font-weight:700;font-size:16px;padding:0 14px;white-space:nowrap}
+.tabs [role=tab][aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.stbar{display:grid;gap:6px;margin-top:6px}.stbar:empty{display:none}
+.strow{display:flex;align-items:center;gap:8px;border:2px solid var(--red);border-radius:12px;background:var(--card);padding:3px 3px 3px 10px}
+.strow .stgo{flex:1;min-width:0;text-align:left;background:none;border:0;padding:4px 0;min-height:40px;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strow .ststop{flex:none;min-height:40px;padding:0 14px;background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.tpanel{display:grid;gap:18px}.tpanel[hidden]{display:none}
+details.acc>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-right:28px}details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:"";position:absolute;right:6px;top:50%;width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateY(-75%) rotate(45deg);opacity:.55;transition:transform .2s}
+details.acc[open]>summary::after{transform:translateY(-25%) rotate(-135deg)}details.timer.acc:not([open])>summary{margin-bottom:0}
+details.more{margin-top:6px}details.more>summary{cursor:pointer;color:var(--teal);font-size:14px;font-weight:700;padding:6px 0}
+.savebar{position:sticky;bottom:0;z-index:30;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));border-top:1.5px solid var(--line)}
 .bar{flex:none;min-width:120px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:8px 10px;scroll-snap-align:center}
 .bar.now{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
 .bar small{color:var(--mute);font-size:12px}.bn{display:flex;gap:6px;flex-wrap:wrap;font-weight:700;font-size:15px;margin:2px 0}
@@ -124,7 +136,9 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
  <div class="wrap grid">
   <section>
    <h2 id="formTitle">오늘 기록</h2>
+   <div class="tabbar"><div class="tabs" role="tablist" aria-label="화면 전환"><button type="button" role="tab" id="tab-log" data-tab="log" aria-selected="true">오늘 기록</button><button type="button" role="tab" id="tab-timers" data-tab="timers" aria-selected="false" tabindex="-1">훈련 타이머</button><button type="button" role="tab" id="tab-score" data-tab="score" aria-selected="false" tabindex="-1">악보·피드백</button></div><div class="stbar" id="stBar" aria-live="polite"></div></div>
    <form id="f" novalidate>
+    <div class="tpanel" data-panel="log" role="tabpanel" aria-labelledby="tab-log">
     <div class="row2">
      <div><label for="date">날짜</label><input type="date" id="date" required></div>
      <div><label for="min">연습 시간 <span class="hint">분</span></label><input type="number" id="min" inputmode="numeric" min="0" max="300" step="5" placeholder="30"></div>
@@ -136,17 +150,19 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
      <div class="chips" id="parts"></div>
      <div class="guide" id="guide" hidden aria-live="polite"></div>
     </div>
-    <div class="timer">
-     <span class="lbl">1분 타이머 <span class="hint">호흡 1·2단계</span></span>
+    </div>
+    <div class="tpanel" data-panel="timers" hidden role="tabpanel" aria-labelledby="tab-timers">
+    <details class="timer acc" data-acc="t1" open>
+     <summary class="lbl">1분 타이머 <span class="hint">호흡 1·2단계</span></summary>
      <div class="trow" id="mTimers" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto">
       <button type="button" class="tbtn" data-mt="60" data-name="어깨 돌리기" aria-pressed="false">어깨 돌리기</button>
       <button type="button" class="tbtn" data-mt="60" data-name="횡격막 호흡" aria-pressed="false">횡격막 호흡</button>
       <div class="tread"><b id="mNow">1:00</b></div>
      </div>
      <div class="tlog" id="mLog" role="status"></div>
-    </div>
-    <div class="timer cyc">
-     <span class="lbl">숨 참기 타이머 <span class="hint">빨리 들이마시기 1초 → 참기 → 다 뱉기 → 참기가 1회</span></span>
+    </details>
+    <details class="timer cyc acc" data-acc="t2" open>
+     <summary class="lbl">숨 참기 타이머 <span class="hint">빨리 들이마시기 1초 → 참기 → 다 뱉기 → 참기가 1회</span></summary>
      <div class="cset">
       <label>들숨 후 참기<input type="number" id="cIn" inputmode="numeric" min="3" max="60" value="15"></label>
       <label>다 뱉기<input type="number" id="cEx" inputmode="numeric" min="3" max="60" value="20"></label>
@@ -155,20 +171,23 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
      </div>
      <div class="cshow" id="cShow" aria-live="polite"><b id="cPhase">준비</b><span id="cLeft"></span><small id="cCount"></small></div>
      <div class="actions"><button type="button" id="cBtn" class="tbtn">시작</button><button type="button" id="cStopBtn" hidden>그만</button></div>
-     <p class="hint" style="margin:6px 0 0">단계가 바뀔 때 소리가 나요. 첫 들이마시기만 3초, 그다음부터는 1초로 빨리 들이마셔요. 뱉을 때는 구강을 넓게 두고 입술만 작게 열어서. 어지럽거나 손끝이 저리면 바로 그만.</p>
-    </div>
-    <div class="timer">
-     <label for="exh">천천히 내쉬기 <span class="hint">초, 목표 60초 · 시작하면 3초 들이쉰 뒤 재기 시작, 가장 긴 기록이 자동으로 들어가요</span></label>
+     <p class="hint" style="margin:6px 0 0">어지럽거나 손끝이 저리면 바로 그만.</p>
+     <details class="more"><summary>요령 보기</summary><p class="hint" style="margin:0">단계가 바뀔 때 소리가 나요. 첫 들이마시기만 3초, 그다음부터는 1초로 빨리 들이마셔요. 뱉을 때는 구강을 넓게 두고 입술만 작게 열어서.</p></details>
+    </details>
+    <details class="timer acc" data-acc="t3" open>
+     <summary class="lbl">천천히 내쉬기 <span class="hint">초, 목표 60초 · 시작하면 3초 들이쉰 뒤 재기 시작, 가장 긴 기록이 자동으로 들어가요</span></summary>
      <div class="trow">
       <button type="button" id="tBtn" class="tbtn" aria-pressed="false">시작</button>
       <div class="tread"><b id="tNow">0.0</b><span>초</span></div>
       <input type="number" id="exh" inputmode="numeric" min="0" max="180" placeholder="30" aria-label="오늘 최장 내쉬기 초">
      </div>
      <div class="tlog" id="tLog" role="status"></div>
+    </details>
     </div>
+    <div class="tpanel" data-panel="score" hidden role="tabpanel" aria-labelledby="tab-score">
     <div class="panel inform" id="score">
      <h2>악보 연습 · M'appari tutt'amor</h2>
-     <p style="margin:0 0 12px">올려주신 악보(F장조, 2/4)를 보고 노래 선율 72마디와 반주를 옮겨 넣었어요. 음 이름은 테너가 실제로 내는 높이예요(악보 표기보다 한 옥타브 아래). 반주는 화음과 리듬을 단순하게 옮긴 것이고, 전주와 후주는 뺐어요.</p>
+     <details class="more" style="margin:0 0 10px"><summary>악보 설명</summary><p style="margin:4px 0 0">올려주신 악보(F장조, 2/4)를 보고 노래 선율 72마디와 반주를 옮겨 넣었어요. 음 이름은 테너가 실제로 내는 높이예요(악보 표기보다 한 옥타브 아래). 반주는 화음과 리듬을 단순하게 옮긴 것이고, 전주와 후주는 뺐어요.</p></details>
      <div class="chips" id="sPreset" style="margin-bottom:10px">
       <button type="button" class="chip" data-r="1-36">1절 1–36</button><button type="button" class="chip" data-r="37-72">2절 37–72</button><button type="button" class="chip" data-r="25-36">팔피타르 25–36</button><button type="button" class="chip" data-r="52-72">마르타~끝 52–72</button>
      </div>
@@ -184,7 +203,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
      <div class="lbl" style="margin-top:16px">녹음을 악보와 비교 <span class="hint">아래 "노래 부르고 피드백 받기"에서 부르면 자동으로 비교돼요</span></div>
      <button type="button" id="sCmp">선택한 마디와 비교하기</button>
      <div id="sCmpOut" style="margin-top:10px"></div>
-     <p class="hint">악보 옮기기는 Claude가 눈으로 읽은 것이라 틀린 음이 있을 수 있어요. 이상한 음을 찾으면 마디 번호와 함께 알려 주세요. 늘임표(sì의 높은 B♭)는 박자대로 재생돼요.</p>
+     <details class="more"><summary>틀린 음을 찾았다면</summary><p class="hint" style="margin:4px 0 0">악보 옮기기는 Claude가 눈으로 읽은 것이라 틀린 음이 있을 수 있어요. 이상한 음을 찾으면 마디 번호와 함께 알려 주세요. 늘임표(sì의 높은 B♭)는 박자대로 재생돼요.</p></details>
     </div>
     <div class="panel inform" id="sing">
      <h2>노래 부르고 피드백 받기</h2>
@@ -222,11 +241,14 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
        <div class="actions"><button type="button" class="tbtn" id="fbBtn">Claude 피드백 받기</button><button type="button" id="fbSave">오늘 기록에 저장</button></div>
        <p class="hint" id="fbMsg" role="status" style="margin:8px 0 0"></p>
        <div class="fb" id="fbOut" aria-live="polite"></div>
+       <details class="more"><summary>피드백은 어떻게 만들어지나요</summary>
        <p class="hint">복사한 결과를 Claude 채팅에 붙여 넣으면 피드백을 받을 수 있어요. 피드백은 소리를 직접 들은 게 아니라 이 기기에서 잰 수치(음정, 박자, 셈여림, 프레이즈, 비브라토)로 쓰는 거예요. 녹음은 어디에도 올라가지 않아요.</p>
+       </details>
       </div>
      </div>
     </div>
-
+    </div>
+    <div class="tpanel" data-panel="log" role="tabpanel" aria-labelledby="tab-log">
     <div>
      <span class="lbl">컨디션 <span class="hint">1 나쁨 · 5 아주 좋음</span></span>
      <div class="chips scale" id="cond"></div>
@@ -247,8 +269,8 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     <div><label for="good">잘된 점</label><textarea id="good" placeholder="예: 허밍에서 앞쪽 울림이 또렷했다"></textarea></div>
     <div><label for="bad">문제점</label><textarea id="bad" placeholder="예: F#4에서 턱에 힘이 들어감"></textarea></div>
     <div><label for="next">내일 집중할 것</label><input id="next" placeholder="예: 립트릴로 파사지오 넘기기"></div>
-
-    <div class="actions">
+    </div>
+    <div class="actions savebar">
      <button type="submit" class="main" id="saveBtn">저장</button>
      <button type="button" id="resetBtn">새로 쓰기</button>
      <span class="msg" id="msg" role="status"></span>
@@ -257,18 +279,23 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   </section>
 
   <section>
-   <div class="panel">
-    <h2>추세</h2>
+   <details class="panel acc" data-acc="trend" id="trendBox">
+    <summary><h2 style="margin:0">추세</h2></summary>
+    <div style="margin-top:14px">
     <div class="lbl">편한 최고음, 최근 기록</div>
     <div class="fig" id="topFig"><svg id="topSvg" role="img" aria-label="편한 최고음 추세"></svg></div>
     <div class="lbl" style="margin-top:18px">최근 14일 연습 시간</div>
     <div class="bars" id="bars"></div>
     <p class="legend">빨간 막대는 30분 목표를 채운 날입니다.</p>
-   </div>
-
-   <h2 style="margin-top:28px">지난 기록</h2>
-   <input id="q" type="search" placeholder="곡, 메모 검색" aria-label="기록 검색">
-   <div class="list" id="list"></div>
+    </div>
+   </details>
+   <details class="acc" data-acc="hist" id="histBox" style="margin-top:22px">
+    <summary><h2 style="margin:0">지난 기록</h2></summary>
+    <div style="margin-top:12px">
+    <input id="q" type="search" placeholder="곡, 메모 검색" aria-label="기록 검색">
+    <div class="list" id="list"></div>
+    </div>
+   </details>
   </section>
  </div>
 </main>
@@ -279,7 +306,6 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
  </details>
 </div></footer>
 
-<div class="spbar" id="spBar" role="region" aria-label="재생 조절"><b id="spBarT" aria-live="off">재생 중</b><button type="button" class="tbtn" id="spBarB" aria-pressed="true">정지</button></div>
 <script>
 {
 const PARTS=["호흡","워밍업","공명·파사지오","레퍼토리","녹음 점검","이동 중 호흡"];
@@ -433,7 +459,7 @@ $("q").addEventListener("input",render);
 let pendingDel=null;
 $("list").addEventListener("click",e=>{
  const ed=e.target.closest("[data-edit]"),dl=e.target.closest("[data-del]");
- if(ed){loadDate(ed.dataset.edit);$("f").scrollIntoView({behavior:"smooth"});return}
+ if(ed){loadDate(ed.dataset.edit);activateTab("log");$("formTitle").scrollIntoView({behavior:"smooth"});return}
  if(dl){const d=dl.dataset.del;if(pendingDel===d){pendingDel=null;del(d)}else{pendingDel=d;dl.textContent="한 번 더 누르면 삭제";setTimeout(()=>{if(pendingDel===d){pendingDel=null;render()}},4000)}}
 });
 
@@ -505,7 +531,7 @@ function buildEvents(from,to,six,useA,useM,count){const ev=[];const off=count?8*
   if(useA){(A.h||[]).forEach(n=>ev.push({t:bt,k:"n",m:pm(n),d:8*six*.95,v:.11}));A.e.forEach((g,i)=>g.forEach(n=>ev.push({t:bt+i*2*six,k:"n",m:pm(n),d:(A.e.length===4&&A.e[1].length===0&&A.e[2].length===0?6:2)*six*.9,v:.09})))}
   if(useM)SN.filter(x=>x.bar===b&&!x.cont).forEach(x=>ev.push({t:bt+x.pos*six,k:"n",m:x.m+12,d:(x.dur+(x.tied||0))*six*.95,v:.16,mel:1}))}
  ev.sort((a,b)=>a.t-b.t);return{ev,end:off+(to-from+1)*8*six,off}}
-function spBarSync(){let m=false;try{m=!!mic}catch(e){}$("spBar").classList.toggle("on",sp.on||m);$("spBarB").textContent=m?"멈추고 분석":"정지";$("spBarT").textContent=(m?"녹음 중 · ":"")+($("sNow").textContent||"재생 중")}
+function spBarSync(){try{stSync()}catch(e){}}
 function spStop(){sp.on=false;clearInterval(sp.timer);cancelAnimationFrame(sp.raf);$("sPlay").textContent="재생";$("sPlay").setAttribute("aria-pressed","false");document.querySelectorAll(".bar.now").forEach(e=>e.classList.remove("now"));$("sNow").textContent="";spBarSync()}
 function spStart(){initAudio();if(!ac){$("sNow").textContent="이 기기에서 소리를 낼 수 없어요.";return}
  const from=Number($("sFrom").value)-1,to=Math.max(from,Number($("sTo").value)-1),bpm=Number($("sTempo").value),six=60/bpm/4;
@@ -526,7 +552,6 @@ function renderBars(){const from=Number($("sFrom").value)-1,to=Math.max(from,Num
 $("sPreset").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;const[f,t]=b.dataset.r.split("-");$("sFrom").value=f;$("sTo").value=t;cmp=null;$("sCmpOut").innerHTML="";renderBars()});
 $("sTempo").addEventListener("input",()=>{$("sTempoV").textContent=$("sTempo").value});
 $("sPlay").addEventListener("click",()=>sp.on?spStop():spStart());
-$("spBarB").addEventListener("click",()=>{let m=false;try{m=!!mic}catch(e){}if(m)micStop();else spStop()});
 {let o="";for(let i=1;i<=72;i++)o+=`<option>${i}</option>`;$("sFrom").innerHTML=o;$("sTo").innerHTML=o;$("sFrom").value=1;$("sTo").value=10;renderBars()}
 /* ===== singing analysis, live microphone, Claude feedback ===== */
 let aRes=null,curSing=null,lastFb="";
@@ -662,7 +687,7 @@ const accOnly=()=>[["반주만 듣기",()=>{initAudio();$("sAcc").checked=true;s
 function micFail(why){const base=why+"\n\n휴대폰 설정 > 앱 > 크롬 > 권한 > 마이크가 '허용'인지 확인해 주세요. 카카오톡 같은 다른 앱 안에서 열었다면 크롬에서 다시 열어 주세요:\n"+APPURL+"\n\n마이크 없이도 반주는 들을 수 있고, 휴대폰 녹음 앱으로 녹음한 파일을 '녹음 파일 올리기'로 올리면 같은 분석과 피드백을 받아요.";
  mStat(base,"warn",modeScore()?accOnly():[["주소 복사",copyUrl]]);$("mBtn").disabled=false;$("mBtn").textContent="실시간으로 부르기"}
 if(inApp)mStat("다른 앱 안의 브라우저에서 열려 있어요. 이런 곳에서는 마이크가 안 될 수 있으니, 크롬에서 열어 주세요. 반주 듣기와 녹음 파일 분석은 여기서도 돼요.","info",[["주소 복사",copyUrl]]);
-try{const t=Number(sessionStorage.getItem("micAsked")||0);if(t&&Date.now()-t<120000){sessionStorage.removeItem("micAsked");mStat("마이크를 허용하셨다면 이제 '실시간으로 부르기'를 한 번 더 눌러 주세요.","info");setTimeout(()=>$("sing").scrollIntoView({block:"start"}),300)}}catch(e){}
+try{const t=Number(sessionStorage.getItem("micAsked")||0);if(t&&Date.now()-t<120000){sessionStorage.removeItem("micAsked");mStat("마이크를 허용하셨다면 이제 '실시간으로 부르기'를 한 번 더 눌러 주세요.","info");setTimeout(()=>{activateTab("score");$("sing").scrollIntoView({block:"start"})},300)}}catch(e){}
 async function micStart(){initAudio();if(!ac){micFail("이 기기에서는 오디오를 쓸 수 없어요.");return}
  try{ac.resume()}catch(e){}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micFail("여기서는 마이크 기능을 쓸 수 없어요.");return}
@@ -744,6 +769,39 @@ $("copyBtn").addEventListener("click",async()=>{
 entries=loadLocal();loadDate(today());render();
 mode="local";$("status").textContent="기록은 이 기기의 브라우저에만 저장돼요. 다른 사람이나 다른 기기에는 보이지 않아요.";
 function pick(e){if(!e){const b=blank($("date").value);b.minutes=0;return b}const r=blank(e.date);for(const k in r)r[k]=e[k]??r[k];r.minutes=e.minutes||0;return r}
+
+/* tabs, running-status bar, folds */
+function activateTab(n){const T=["log","timers","score"];if(!T.includes(n))n="log";
+ document.querySelectorAll("[data-panel]").forEach(p=>{p.hidden=p.dataset.panel!==n});
+ document.querySelectorAll(".tabs [role=tab]").forEach(t=>{const on=t.dataset.tab===n;t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1});
+ try{localStorage.setItem("vocal-tab",n)}catch(e){}
+ if(n==="score"){try{drawPitch()}catch(e){}}
+ stSync()}
+function tabGo(n){activateTab(n);const y=$("formTitle").getBoundingClientRect().bottom+scrollY;if(scrollY>y)scrollTo({top:y})}
+document.querySelector(".tabs").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t)tabGo(t.dataset.tab)});
+document.querySelector(".tabs").addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const ts=[...document.querySelectorAll(".tabs [role=tab]")],i=ts.findIndex(t=>t.getAttribute("aria-selected")==="true"),k=(i+(e.key==="ArrowRight"?1:ts.length-1))%ts.length;tabGo(ts[k].dataset.tab);ts[k].focus();e.preventDefault()});
+function stItems(){const a=[];
+ if(mInt)a.push(["m","timers",mWhich+" "+$("mNow").textContent,"정지",()=>{mEnd("멈췄어요");$("mNow").textContent="1:00"}]);
+ if(cTimer)a.push(["c","timers","숨 참기 · "+$("cPhase").textContent+" "+$("cLeft").textContent+"초 · "+$("cCount").textContent,"정지",()=>cEnd("멈췄어요")]);
+ if(tPrep)a.push(["t","timers","천천히 내쉬기 · 들이쉬기 "+$("tNow").textContent,"취소",()=>$("tBtn").click()]);
+ else if(tInt)a.push(["t","timers","천천히 내쉬기 · "+$("tNow").textContent+"초","정지",()=>$("tBtn").click()]);
+ if(mic)a.push(["r","score","녹음 중 · "+$("lTime").textContent.replace("녹음 중 ","")+($("sNow").textContent?" · "+$("sNow").textContent:""),"멈추고 분석",()=>{activateTab("score");micStop()}]);
+ else if(sp.on)a.push(["p","score","반주 재생 · "+($("sNow").textContent||"준비…"),"정지",()=>spStop()]);
+ return a}
+function stSync(){const box=$("stBar");if(!box)return;const ST=window.__ST||(window.__ST={});let items=[];try{items=stItems()}catch(e){}
+ const keys=new Set(items.map(x=>x[0]));for(const k in ST)if(!keys.has(k)){ST[k].remove();delete ST[k]}
+ const cur=(document.querySelector(".tabs [aria-selected=true]")||{}).dataset;
+ items.forEach(([k,tab,txt,btn,fn])=>{let r=ST[k];
+  if(!r){r=document.createElement("div");r.className="strow";r.innerHTML='<button type="button" class="stgo"></button><button type="button" class="ststop"></button>';
+   r.firstChild.addEventListener("click",()=>tabGo(r.dataset.tab));r.lastChild.addEventListener("click",()=>{if(r._fn)r._fn();setTimeout(stSync,0)});box.appendChild(r);ST[k]=r}
+  r.dataset.tab=tab;r._fn=fn;const g=r.firstChild,t="● "+txt;if(g.textContent!==t)g.textContent=t;if(r.lastChild.textContent!==btn)r.lastChild.textContent=btn;
+  g.title=cur&&cur.tab!==tab?"눌러서 그 화면으로 가기":""})}
+setInterval(stSync,250);
+(function(){let st={};try{st=JSON.parse(localStorage.getItem("vocal-acc")||"{}")}catch(e){}
+ const wide=matchMedia("(min-width:900px)").matches;
+ document.querySelectorAll("details.acc[data-acc]").forEach(d=>{const k=d.dataset.acc;if(k in st)d.open=!!st[k];else if(k==="trend"||k==="hist")d.open=wide;
+  d.addEventListener("toggle",()=>{st[k]=d.open;try{localStorage.setItem("vocal-acc",JSON.stringify(st))}catch(e){}if(k==="trend"&&d.open)try{drawTop()}catch(e){}})})})();
+activateTab((()=>{try{return localStorage.getItem("vocal-tab")}catch(e){return null}})()||"log");
 }
 </script>
 </body>
